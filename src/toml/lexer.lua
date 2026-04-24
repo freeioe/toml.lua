@@ -1,7 +1,7 @@
 --- TOML Lexer (Tokenizer)
 -- Converts TOML input text into a stream of tokens
 
-local error = require("toml.error")
+local toml_error = require("toml.error")
 
 local Lexer = {}
 Lexer.__index = Lexer
@@ -22,6 +22,9 @@ end
 --- Get current character
 -- @return string|nil Current character or nil
 function Lexer:current()
+  if self.pos > #self.input then
+    return nil
+  end
   return self.input:sub(self.pos, self.pos)
 end
 
@@ -145,6 +148,36 @@ function Lexer:lex_number()
     ch = self:current()
   end
 
+  -- Check for date pattern (YYYY-MM-DD) - try datetime first
+  if base == 10 and not has_sign then
+    local peek1 = self:peek()
+    local peek2 = self:peek(2)
+    local peek3 = self:peek(3)
+    local peek4 = self:peek(4)
+
+    -- Check for YYYY-MM-DD pattern
+    if ch:match("[0-9]") and peek1 == "-" and
+       peek2:match("[0-9]") and peek3 == "-" and
+       peek4:match("[0-9]") then
+
+      -- Could be a date or datetime, try lex_datetime
+      -- Save position for potential rewind
+      local save_pos = self.pos
+      local save_col = self.column
+      local save_line = self.line
+
+      local dt_token = self:lex_datetime()
+      if dt_token then
+        return dt_token
+      end
+
+      -- Not a datetime, restore position
+      self.pos = save_pos
+      self.column = save_col
+      self.line = save_line
+    end
+  end
+
   -- Check for special float values
   if ch == "i" or ch == "n" then
     local value = ""
@@ -232,12 +265,53 @@ function Lexer:lex_number()
   -- Remove underscores for conversion
   local clean_value = value:gsub("_", "")
 
+  -- Check for datetime patterns (YYYY-MM-DD format or HH:MM:SS format)
+  if base == 10 and not has_sign and #clean_value >= 4 then
+    -- Check for date: YYYY-MM-DD
+    if clean_value:match("^%d%d%d%d%-") then
+      local remaining = ""
+      local save_pos = self.pos
+      local save_col = self.column
+
+      -- Collect more characters (until delimiter)
+      while self:current() and #remaining < 30 do
+        local ch = self:current()
+        if ch == " " or ch == "\t" or ch == "\n" or ch == "\r" or
+           ch == "=" or ch == "]" or ch == "}" or ch == "#" then
+          break
+        end
+        remaining = remaining .. ch
+        self:advance()
+      end
+
+      local full_value = value .. remaining
+
+      -- Check for datetime patterns
+      local dt_patterns = {
+        "^%d%d%d%d%-%d%d%-%d%dT%d%d:%d%d:%d%d%.?%d*[Z%+%-]%d%d:%d%d$",  -- Offset datetime
+        "^%d%d%d%d%-%d%d%-%d%dT%d%d:%d%d:%d%d%.?%d*$",                      -- Local datetime
+        "^%d%d%d%d%-%d%d%-%d%d$",                                                  -- Local date
+        "^%d%d:%d%d:%d%d%.?%d*$"                                                  -- Local time
+      }
+
+      for _, pattern in ipairs(dt_patterns) do
+        if full_value:match(pattern) then
+          return self:token("datetime", full_value)
+        end
+      end
+
+      -- Not a datetime, restore
+      self.pos = save_pos
+      self.column = save_col
+    end
+  end
+
   -- Check if it's a float
   local next_ch = self:current()
   if next_ch == "." then
     -- Float with fractional part
-    local peek2 = self:peek(2)
-    if peek2 and peek2:match("[0-9]") then
+    local peek1 = self:peek(1)
+    if peek1 and peek1:match("[0-9]") then
       local is_negative = has_sign and self.input:sub(start_pos, start_pos) == "-"
       return self:lex_float_fractional(clean_value, start_pos, start_col, is_negative)
     end
@@ -667,19 +741,37 @@ function Lexer:next_token()
     return self:lex_string_literal()
   end
 
-  -- Numbers (try identifier first for boolean/special values)
+  -- Sign characters (can start signed numbers)
+  if ch == "+" or ch == "-" then
+    local token = self:lex_number()
+    if token then
+      return token
+    end
+  end
+
+  -- Check for datetime or number (both start with digits)
+  if ch:match("[0-9]") then
+    -- Try to parse as datetime first
+    local token = self:lex_datetime()
+    if token then
+      return token
+    end
+
+    -- Fall back to number parsing
+    token = self:lex_number()
+    if token then
+      return token
+    end
+  end
+
+  -- Identifiers (includes boolean and special values)
   local token = self:lex_identifier()
   if token then
     return token
   end
 
-  token = self:lex_number()
-  if token then
-    return token
-  end
-
   -- Unknown character
-  local err = error.ParseError.new(
+  local err = toml_error.ParseError.new(
     string.format("Unexpected character: %s", ch or "EOF"),
     self.line,
     self.column
@@ -704,7 +796,7 @@ function Lexer:expect(token_type)
   local token = self:next_token()
 
   if token.type ~= token_type then
-    local err = error.ParseError.new(
+    local err = toml_error.ParseError.new(
       string.format("Expected %s, got %s", token_type, token.type),
       token.line,
       token.column
@@ -713,6 +805,75 @@ function Lexer:expect(token_type)
   end
 
   return token
+end
+
+--- Lex a datetime value
+-- @return table|nil Datetime token or nil if not a datetime
+function Lexer:lex_datetime()
+  local start_col = self.column
+  local start_line = self.line
+  local start_pos = self.pos
+
+  -- Datetime patterns: YYYY-MM-DDTHH:MM:SS[Z or +/-HH:MM]
+  -- Or: YYYY-MM-DDTHH:MM:SS
+  -- Or: YYYY-MM-DD
+  -- Or: HH:MM:SS[.ffffffff]
+
+  local ch = self:current()
+
+  -- Must start with a digit
+  if not ch:match("[0-9]") then
+    return nil
+  end
+
+  -- Collect the potential datetime value
+  -- Datetime can be: YYYY-MM-DDTHH:MM:SS[.ffffffff][Z|±HH:MM]
+  -- Or: YYYY-MM-DDTHH:MM:SS[.ffffffff]
+  -- Or: YYYY-MM-DD
+  -- Or: HH:MM:SS[.ffffffff]
+  local value = ""
+
+  -- First, collect while we see datetime characters
+  while self:current() and #value < 35 do
+    ch = self:current()
+    -- Stop at whitespace or other delimiters
+    if ch == " " or ch == "\t" or ch == "\n" or ch == "\r" or
+       ch == "=" or ch == "," or ch == "]" or ch == "}" or
+       ch == "#" then
+      break
+    end
+    value = value .. ch
+    self:advance()
+  end
+
+  -- Check if it matches datetime patterns
+  -- Note: Order matters - more specific patterns first
+  local patterns = {
+    -- Offset date-time: 1979-05-27T07:32:00.123456Z or 1979-05-27T07:32:00-08:00
+    "^%d%d%d%d%-%d%d%-%d%dT%d%d:%d%d:%d%d%.%d+[Z%+%-]%d*:?%d*$",
+    "^%d%d%d%d%-%d%d%-%d%dT%d%d:%d%d:%d%d[Z%+%-]%d*:?%d*$",
+    -- Local date-time: 1979-05-27T07:32:00.123456 or 1979-05-27T07:32:00
+    "^%d%d%d%d%-%d%d%-%d%dT%d%d:%d%d:%d%d%.%d+$",
+    "^%d%d%d%d%-%d%d%-%d%dT%d%d:%d%d:%d%d$",
+    -- Local date: 1979-05-27
+    "^%d%d%d%d%-%d%d%-%d%d$",
+    -- Local time: 07:32:00.123456 or 07:32:00
+    "^%d%d:%d%d:%d%d%.%d+$",
+    "^%d%d:%d%d:%d%d$"
+  }
+
+  for _, pattern in ipairs(patterns) do
+    if value:match(pattern) then
+      return self:token("datetime", value)
+    end
+  end
+
+  -- Not a valid datetime, rewind
+  self.pos = start_pos
+  self.column = start_col
+  self.line = start_line
+
+  return nil
 end
 
 return Lexer

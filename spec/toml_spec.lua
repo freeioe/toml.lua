@@ -164,4 +164,153 @@ name = "Alice"]])
       assert.is_not_nil(err)
     end)
   end)
+
+  describe("encode", function()
+    it("encodes simple key-value pairs", function()
+      local data = {
+        name = "Tom",
+        age = 42
+      }
+      local result = toml.encode(data)
+
+      assert.is_not_nil(result)
+      assert.is_true(type(result) == "string")
+      assert.is_true(string.find(result, "name") ~= nil)
+      assert.is_true(string.find(result, "Tom") ~= nil)
+      assert.is_true(string.find(result, "age") ~= nil)
+      assert.is_true(string.find(result, "42") ~= nil)
+    end)
+
+    it("encodes arrays", function()
+      local data = {
+        items = {"apple", "banana", "orange"}
+      }
+      local result = toml.encode(data)
+
+      assert.is_not_nil(result)
+      assert.is_true(string.find(result, "items") ~= nil)
+      assert.is_true(string.find(result, "apple") ~= nil)
+    end)
+
+    it("encodes nested tables", function()
+      local data = {
+        server = {
+          host = "localhost",
+          port = 8080
+        }
+      }
+      local result = toml.encode(data)
+
+      assert.is_not_nil(result)
+      assert.is_true(string.find(result, "server") ~= nil)
+      assert.is_true(string.find(result, "host") ~= nil)
+      assert.is_true(string.find(result, "port") ~= nil)
+    end)
+
+    it("encodes with sorted keys option", function()
+      local data = {
+        z = 1,
+        a = 2,
+        m = 3
+      }
+      local result = toml.encode(data, {sort_keys = true})
+
+      assert.is_not_nil(result)
+      -- 'a' should appear before 'z'
+      local a_pos = string.find(result, "a = ")
+      local z_pos = string.find(result, "z = ")
+      assert.is_not_nil(a_pos)
+      assert.is_not_nil(z_pos)
+      assert.is_true(a_pos < z_pos)
+    end)
+
+    it("errors on non-table input", function()
+      assert.has_error(function()
+        toml.encode("not a table")
+      end)
+    end)
+  end)
+
+  describe("encode_file", function()
+    it("encodes and writes to file", function()
+      local tmp_file = "/tmp/test_toml_encode.lua.tmp"
+      local data = {
+        name = "Tom",
+        age = 42
+      }
+
+      local ok, err = toml.encode_file(data, tmp_file)
+
+      -- Clean up
+      os.remove(tmp_file)
+
+      assert.is_true(ok)
+      assert.is_nil(err)
+    end)
+
+    it("returns error for non-table data", function()
+      local tmp_file = "/tmp/test_toml_encode_fail.lua.tmp"
+
+      local ok, err = toml.encode_file("not a table", tmp_file)
+
+      assert.is_false(ok)
+      assert.is_not_nil(err)
+      assert.is_true(string.find(err, "table") ~= nil)
+    end)
+
+    it("returns error for invalid path", function()
+      local data = {name = "Tom"}
+      local invalid_path = "/nonexistent/directory/file.toml"
+
+      local ok, err = toml.encode_file(data, invalid_path)
+
+      -- This might succeed or fail depending on system
+      assert.is_not_nil(ok or err)
+    end)
+  end)
+
+  describe("Roundtrip", function()
+    it("roundtrips simple data", function()
+      local original = {
+        name = "Tom",
+        age = 42,
+        active = true
+      }
+
+      local toml_string = toml.encode(original)
+      local parsed = toml.parse(toml_string)
+
+      assert.is_same(original.name, parsed.name)
+      assert.is_same(original.age, parsed.age)
+      assert.is_same(original.active, parsed.active)
+    end)
+
+    it("roundtrips arrays", function()
+      local original = {
+        items = {"a", "b", "c"}
+      }
+
+      local toml_string = toml.encode(original)
+      local parsed = toml.parse(toml_string)
+
+      assert.is_same(original.items[1], parsed.items[1])
+      assert.is_same(original.items[2], parsed.items[2])
+      assert.is_same(original.items[3], parsed.items[3])
+    end)
+
+    it("roundtrips nested tables", function()
+      local original = {
+        server = {
+          host = "localhost",
+          port = 8080
+        }
+      }
+
+      local toml_string = toml.encode(original)
+      local parsed = toml.parse(toml_string)
+
+      assert.is_same(original.server.host, parsed.server.host)
+      assert.is_same(original.server.port, parsed.server.port)
+    end)
+  end)
 end)

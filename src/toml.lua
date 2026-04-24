@@ -3,6 +3,7 @@
 
 local Lexer = require("toml.lexer")
 local Parser = require("toml.parser")
+local Serializer = require("toml.serializer")
 local toml_error = require("toml.error")
 
 local toml = {}
@@ -123,10 +124,14 @@ end
 
 --- Encode Lua table to TOML string
 -- @param data table Lua data
--- @param table options Serializer options
+-- @param table options Serializer options (indent, sort_keys, etc.)
 -- @return string toml_string
 function toml.encode(data, options)
-  error("TOML encoding not yet implemented")
+  if type(data) ~= "table" then
+    error("Data must be a table")
+  end
+
+  return Serializer.encode(data, options)
 end
 
 --- Encode Lua table to TOML file
@@ -136,7 +141,32 @@ end
 -- @return boolean success
 -- @return string|nil error_msg
 function toml.encode_file(data, path, options)
-  error("TOML encoding not yet implemented")
+  if type(data) ~= "table" then
+    return false, "Data must be a table"
+  end
+
+  if type(path) ~= "string" then
+    return false, "Path must be a string"
+  end
+
+  local toml_string
+  local ok, err = pcall(function()
+    toml_string = toml.encode(data, options)
+  end)
+
+  if not ok then
+    return false, "Encoding failed: " .. tostring(err)
+  end
+
+  local file, err = io.open(path, "w")
+  if not file then
+    return false, "Cannot open file for writing: " .. err
+  end
+
+  file:write(toml_string)
+  file:close()
+
+  return true
 end
 
 --- Validate parsed data structure

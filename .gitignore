@@ -1,0 +1,39 @@
+# LuaRocks
+*.rock
+*.rockspec
+*.src.rock
+
+# Lua
+*.luac
+*.lua.c
+
+# Test coverage
+luacov.*
+luacov.stats.out
+
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Build artifacts
+build/
+dist/
+
+# Logs
+*.log
+
+# Test output
+/test_output/
+/tmp/

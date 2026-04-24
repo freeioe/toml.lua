@@ -3,6 +3,7 @@
 
 local toml_error = require("toml.error")
 local ast = require("toml.ast")
+local datetime_lib = require("toml.datetime")
 
 local Parser = {}
 Parser.__index = Parser
@@ -172,6 +173,8 @@ function Parser:parse_value()
     return self:parse_float()
   elseif tok.type == "boolean" then
     return self:parse_boolean()
+  elseif tok.type == "datetime" then
+    return self:parse_datetime()
   elseif tok.type == "brace_left" then
     return self:parse_inline_table()
   elseif tok.type == "bracket_left" then
@@ -217,6 +220,19 @@ end
 function Parser:parse_boolean()
   local token = self:expect("boolean")
   return ast.boolean(token.value)
+end
+
+--- Parse a datetime value
+-- @return table AST datetime node
+function Parser:parse_datetime()
+  local token = self:expect("datetime")
+  local dt = datetime_lib.parse(token.value)
+
+  if not dt then
+    self:error("Invalid datetime format: " .. token.value)
+  end
+
+  return ast.datetime(dt, dt.type)
 end
 
 --- Parse an inline table
