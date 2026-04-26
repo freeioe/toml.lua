@@ -403,6 +403,11 @@ function Lexer:lex_float_exponent(base_str, start_pos, start_col, is_negative)
     return nil
   end
 
+  -- Apply negative sign from the base number
+  if is_negative then
+    value = -value
+  end
+
   return self:token("float", value)
 end
 
@@ -643,6 +648,9 @@ function Lexer:lex_comment()
     self:advance()
   end
 
+  -- Trim leading whitespace (space, tab) from comment
+  value = value:match("^[ \t]*(.-)$") or value
+
   return self:token("comment", value)
 end
 
@@ -659,16 +667,46 @@ function Lexer:next_token()
   -- Skip whitespace
   self:skip_whitespace()
 
-  -- Save token start position
-  self.token_line = self.line
-  self.token_column = self.column
-
-  -- Check for EOF
+  -- Check for EOF or only newlines remaining (whitespace-only input)
   if self:is_eof() then
     return self:token("eof", nil)
   end
 
+  -- Check if remaining input is only newlines (whitespace-only input)
   local ch = self:current()
+  if ch == "\r" or ch == "\n" then
+    -- Peek ahead to see if there's any actual content
+    local has_content = false
+    local temp_pos = self.pos
+    while temp_pos <= #self.input do
+      local c = self.input:sub(temp_pos, temp_pos)
+      if c ~= "\r" and c ~= "\n" and c ~= " " and c ~= "\t" then
+        has_content = true
+        break
+      elseif c == " " or c == "\t" then
+        temp_pos = temp_pos + 1
+      else
+        temp_pos = temp_pos + 1
+      end
+    end
+
+    if not has_content then
+      -- Only whitespace/newlines remaining, skip to EOF
+      self.pos = #self.input + 1
+      return self:token("eof", nil)
+    end
+  end
+
+  -- Save token start position
+  self.token_line = self.line
+  self.token_column = self.column
+
+  -- Check for EOF again after processing
+  if self:is_eof() then
+    return self:token("eof", nil)
+  end
+
+  ch = self:current()
 
   -- Newline
   if ch == "\r" or ch == "\n" then

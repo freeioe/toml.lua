@@ -294,7 +294,7 @@ describe("TOML Lexer", function()
     end)
 
     it("handles multi-line basic strings", function()
-      local lexer = Lexer.new('[[[Roses are red\nViolets are blue]]]')
+      local lexer = Lexer.new('"""Roses are red\nViolets are blue"""')
       local token = lexer:next_token()
 
       assert.is_same("string_ml_basic", token.type)
@@ -302,7 +302,7 @@ describe("TOML Lexer", function()
     end)
 
     it("handles multi-line literal strings", function()
-      local lexer = Lexer.new("[[[I [dw]on't need \\d{2} apples]]]")
+      local lexer = Lexer.new("'''I [dw]on't need \\d{2} apples'''")
       local token = lexer:next_token()
 
       assert.is_same("string_ml_literal", token.type)
@@ -314,7 +314,8 @@ describe("TOML Lexer", function()
       local token1 = lexer:next_token()
       local token2 = lexer:next_token()
       local token3 = lexer:next_token()
-      local token4 = lexer:next_token()
+      local token4 = lexer:next_token()  -- newline
+      local token5 = lexer:next_token()  -- age
 
       assert.is_same(1, token1.line)
       assert.is_same(1, token1.column)
@@ -325,9 +326,13 @@ describe("TOML Lexer", function()
       assert.is_same(1, token3.line)
       assert.is_same(8, token3.column)
 
+      -- newline at end of line 1
+      assert.is_same(1, token4.line)
+      assert.is_same(13, token4.column)
+
       -- age should be on line 2
-      assert.is_same(2, token4.line)
-      assert.is_same(1, token4.column)
+      assert.is_same(2, token5.line)
+      assert.is_same(1, token5.column)
     end)
   end)
 
@@ -354,9 +359,14 @@ describe("TOML Lexer", function()
     it("throws error if type doesn't match", function()
       local lexer = Lexer.new("123")
 
-      assert.has_error(function()
+      local ok, err = pcall(function()
         lexer:expect("identifier")
-      end, "Expected identifier")
+      end)
+
+      assert.is_false(ok)
+      assert.is_not_nil(err)
+      assert.is_same("ParseError", err.type)
+      assert.is_true(err.message:find("Expected identifier") ~= nil)
     end)
   end)
 
