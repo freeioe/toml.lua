@@ -118,6 +118,17 @@ Encode a Lua table into TOML format string.
 | `sort_keys` | boolean | false | Sort keys alphabetically |
 | `use_table_headers` | boolean | false | Use `[header]` syntax for nested tables |
 | `inline_max_keys` | number | 3 | Max keys for inline table format |
+| `use_array_table_format` | boolean | **true** | Use `[[array]]` format for arrays of tables |
+
+**Default Encoding Behavior:**
+
+By default, `toml.encode()` uses human-readable format:
+- Arrays of tables use `[[array]]` syntax (like `[[proxies]]`)
+- Nested tables use dotted keys (like `auth.method = "token"`)
+- Proper blank lines between sections
+- File ends with newline
+
+This makes the output easier to read and edit, especially for configuration files.
 
 **Example:**
 ```lua
@@ -143,7 +154,9 @@ local with_headers = toml.encode({
 
 **Encoding Behavior:**
 - Simple values: Encoded as `key = value`
-- Arrays: Encoded as `key = [v1, v2, v3]`
+- Primitive arrays: Encoded as `key = [v1, v2, v3]`
+- **Arrays of tables (default)**: Encoded as `[[key]]` format with each element on separate lines
+- **Arrays of tables (compact)**: When `use_array_table_format = false`, encoded as inline: `key = [{k1=v1}, {k2=v2}]`
 - Small nested tables (< `inline_max_keys`): Encoded as `key = {k1 = v1, k2 = v2}`
 - Large nested tables: Encoded as dotted keys (`parent.child.key = value`)
 - With `use_table_headers`: Uses TOML section headers
@@ -313,6 +326,53 @@ local formatted = toml.encode(data, {
 })
 ```
 
+### Array Table Format (Default)
+
+**Default behavior** - Uses human-readable `[[array]]` format:
+
+```lua
+local config = {
+  server = "example.com",
+  services = {
+    {name = "web", port = 80, enabled = true},
+    {name = "db", port = 5432, enabled = true}
+  },
+  auth = {
+    method = "token",
+    key = "secret"
+  }
+}
+
+-- Default encoding (human-readable format)
+local toml_string = toml.encode(config)
+-- Output:
+-- server = "example.com"
+-- auth.method = "token"
+-- auth.key = "secret"
+--
+-- [[services]]
+--   name = "web"
+--   port = 80
+--   enabled = true
+-- [[services]]
+--   name = "db"
+--   port = 5432
+--   enabled = true
+
+-- Compact encoding (inline arrays)
+local toml_compact = toml.encode(config, {
+  use_array_table_format = false
+})
+-- Output:
+-- server = "example.com"
+-- auth = {method = "token", key = "secret"}
+-- services = [{name = "web", port = 80, enabled = true}, {name = "db", port = 5432, enabled = true}]
+```
+
+**When to use each format:**
+- **Default (`[[array]]`)**: Configuration files, human-readable output, version control
+- **Compact (inline)**: Data interchange, automated processing, minimal output
+
 ### Working with Arrays
 
 Parse and manipulate arrays:
@@ -467,9 +527,8 @@ local toml_string = toml.encode(data, {
 
 ## Limitations
 
-1. **DateTime Support**: RFC 3339 datetime parsing not yet implemented
-2. **Comment Preservation**: Comments are lost during roundtrip
-3. **Table Order**: Key order is not guaranteed (unless `sort_keys = true`)
+1. **Comment Preservation**: Comments are lost during roundtrip (planned for future versions)
+2. **Table Order**: Key order is not guaranteed (unless `sort_keys = true`)
 
 ---
 

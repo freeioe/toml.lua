@@ -61,6 +61,7 @@ local config = toml.parse_file("config.toml")
 local toml = require("toml")
 
 -- Encode Lua table to TOML string
+-- 默认使用易读格式（[[array]] 语法）
 local data = {
   name = "Tom",
   age = 42,
@@ -69,10 +70,38 @@ local data = {
 
 local toml_string = toml.encode(data)
 print(toml_string)
--- Output:
+-- Output (易读格式):
 -- age = 42
 -- name = "Tom"
 -- items = ["a", "b", "c"]
+
+-- 对于复杂配置，默认生成更易读的格式
+local config = {
+  server = "example.com",
+  services = {
+    {name = "web", port = 80},
+    {name = "db", port = 5432}
+  }
+}
+
+local config_toml = toml.encode(config)
+-- Output (默认使用 [[services]] 数组表格式):
+-- server = "example.com"
+--
+-- [[services]]
+--   name = "web"
+--   port = 80
+-- [[services]]
+--   name = "db"
+--   port = 5432
+
+-- 如需紧凑格式，需要明确指定
+local compact_toml = toml.encode(config, {
+  use_array_table_format = false
+})
+-- Output (内联数组格式):
+-- server = "example.com"
+-- services = [{name = "web", port = 80}, {name = "db", port = 5432}]
 
 -- Encode and write to file
 local ok, err = toml.encode_file(data, "config.toml")
