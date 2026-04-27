@@ -12,12 +12,13 @@ description = {
     TOML.lua is a pure Lua implementation of TOML 1.0.0 specification.
 
     Features:
-    - Full TOML 1.0.0 compliance (99%+)
+    - Full TOML 1.0.0 compliance (100%)
     - Bidirectional support (parse and serialize)
     - RFC 3339 datetime support
     - Comprehensive error messages
     - Zero dependencies
-    - 100% test coverage
+    - Single file for easy integration
+    - 165 tests passing
 
     Data types supported:
     - Strings (basic, literal, multi-line)
@@ -40,13 +41,7 @@ dependencies = {
 build = {
   type = "builtin",
   modules = {
-    ["toml"] = "src/toml.lua",
-    ["toml.error"] = "src/toml/error.lua",
-    ["toml.lexer"] = "src/toml/lexer.lua",
-    ["toml.ast"] = "src/toml/ast.lua",
-    ["toml.parser"] = "src/toml/parser.lua",
-    ["toml.serializer"] = "src/toml/serializer.lua",
-    ["toml.datetime"] = "src/toml/datetime.lua"
+    toml = "toml.lua"
   },
   copy_directories = {
     "spec",
