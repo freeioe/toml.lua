@@ -1,153 +1,153 @@
-# Changelog
+# 更新日志
 
-All notable changes to TOML.lua will be documented in this file.
+TOML.lua 的所有重要更改都将记录在此文件中。
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
+本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
 
-## [Unreleased]
+## [未发布]
 
 ## [0.2.0-alpha] - 2026-04-24
 
-### Added
+### 新增
 
-#### Serialization
-- **TOML Encoder** - Complete TOML serialization support
-  - `toml.encode()` - Convert Lua tables to TOML strings
-  - `toml.encode_file()` - Write Lua tables to TOML files
-  - Formatting options (indent, sort_keys, use_table_headers, inline_max_keys)
-  - Roundtrip safe (parse → encode → parse preserves data)
+#### 序列化
+- **TOML 编码器** - 完整的 TOML 序列化支持
+  - `toml.encode()` - 将 Lua 表转换为 TOML 字符串
+  - `toml.encode_file()` - 将 Lua 表写入 TOML 文件
+  - 格式化选项（缩进、排序键、使用表头、inline_max_keys）
+  - 往返安全（解析 → 编码 → 解析保留数据）
 
-#### Documentation
-- **API.md** - Complete API reference with all functions documented
-- **GUIDE.md** - Comprehensive user guide with patterns and examples
-- **RELEASE_NOTES.md** - Detailed release notes and migration guide
-- **FINAL_SUMMARY.md** - Complete project summary
+#### 文档
+- **API.md** - 完整的 API 参考文档
+- **GUIDE.md** - 包含模式和示例的综合用户指南
+- **RELEASE_NOTES.md** - 详细的发布说明和迁移指南
+- **FINAL_SUMMARY.md** - 完整的项目摘要
 
-#### Testing
-- **Serializer Tests** - 18 tests for encoding functionality
-- **Roundtrip Tests** - 3 tests verifying data preservation
-- **Main Module Tests** - 11 tests for encode functions
+#### 测试
+- **序列化器测试** - 18 个编码功能测试
+- **往返测试** - 3 个验证数据保留的测试
+- **主模块测试** - 11 个编码函数测试
 
-#### Benchmarks
-- **Performance Benchmark Suite** - 11 benchmark tests
-  - Parsing benchmarks (7 tests)
-  - Encoding benchmarks (3 tests)
-  - Roundtrip benchmarks (1 test)
+#### 基准测试
+- **性能基准测试套件** - 11 个基准测试
+  - 解析基准测试（7 个测试）
+  - 编码基准测试（3 个测试）
+  - 往返基准测试（1 个测试）
 
-#### Examples
-- **examples/serializer.lua** - 8 complete encoding examples
-  - Simple key-value pairs
-  - Arrays and nested tables
-  - Formatting options
-  - Roundtrip demonstration
-  - File I/O operations
+#### 示例
+- **examples/serializer.lua** - 8 个完整的编码示例
+  - 简单的键值对
+  - 数组和嵌套表
+  - 格式化选项
+  - 往返演示
+  - 文件 I/O 操作
 
-#### Development Tools
-- **LuaRocks Package Spec** - `toml-lua-0.2.0-1.rockspec`
-- **.gitignore** - Git ignore patterns for Lua projects
+#### 开发工具
+- **LuaRocks 包规范** - `toml-lua-0.2.0-1.rockspec`
+- **.gitignore** - Lua 项目的 Git 忽略模式
 
-### Changed
+### 更改
 
-#### Documentation Updates
-- Updated README.md with serialization features
-- Updated plan.md with Phase 4 and Phase 5 completion
-- Updated API reference in README
+#### 文档更新
+- 更新 README.md，添加序列化功能
+- 更新 plan.md，标记阶段 4 和阶段 5 完成
+- 更新 README 中的 API 参考
 
-#### Improvements
-- Improved error messages in encoder
-- Enhanced code documentation
-- Better example organization
+#### 改进
+- 改进编码器中的错误信息
+- 增强代码文档
+- 更好的示例组织
 
-### Performance
+### 性能
 
-- **Encoding**: Extremely fast at 58K-162K ops/sec
-- **Parsing**: Maintained at 15K-21K ops/sec for simple documents
-- **Roundtrip**: 5.7K ops/sec (combined parse + encode)
-- **Memory**: Efficient table-based representation
+- **编码**：极快，58K-162K 操作/秒
+- **解析**：对于简单文档保持在 15K-21K 操作/秒
+- **往返**：5.7K 操作/秒（组合解析 + 编码）
+- **内存**：高效的基于表的表示
 
-### Test Coverage
+### 测试覆盖率
 
-- **Total Tests**: 79 (was 64)
-- **New Tests**: 15 (serializer + encode)
-- **Success Rate**: 100% (79/79 passing)
-- **Coverage**: ~85% (estimated)
+- **总测试数**：79（原为 64）
+- **新测试**：15（序列化器 + 编码）
+- **成功率**：100%（79/79 通过）
+- **覆盖率**：约 85%（估计）
 
 ## [0.1.0-alpha] - 2026-04-24
 
-### Added
+### 新增
 
-#### Initial Release
+#### 初始发布
 
-- **TOML Parser** - Complete TOML 1.0.0 parser
-  - `toml.parse()` - Parse TOML strings
-  - `toml.parse_file()` - Parse TOML files
-  - `toml.validate()` - Validate parsed data
-  - Rich error messages with line/column numbers
+- **TOML 解析器** - 完整的 TOML 1.0.0 解析器
+  - `toml.parse()` - 解析 TOML 字符串
+  - `toml.parse_file()` - 解析 TOML 文件
+  - `toml.validate()` - 验证解析后的数据
+  - 带有行/列号的丰富错误信息
 
-#### Data Types Support
-- Strings (basic, multi-line, literal)
-- Integers (decimal, hex, octal, binary)
-- Floats (fractional, exponent, inf, nan)
-- Booleans
-- Arrays (nested, mixed types)
-- Tables (headers, dotted keys)
-- Inline tables
-- Array of tables
+#### 数据类型支持
+- 字符串（基本、多行、字面）
+- 整数（十进制、十六进制、八进制、二进制）
+- 浮点数（分数、指数、inf、nan）
+- 布尔值
+- 数组（嵌套、混合类型）
+- 表（表头、点号键）
+- 内联表
+- 表数组
 
-#### Core Modules
-- `toml.error` - Error handling utilities
-- `toml.lexer` - Tokenizer/scanner
-- `toml.ast` - AST node definitions
-- `toml.parser` - Recursive descent parser
-- `toml` - Main module with parse API
+#### 核心模块
+- `toml.error` - 错误处理工具
+- `toml.lexer` - 标记生成器/扫描器
+- `toml.ast` - AST 节点定义
+- `toml.parser` - 递归下降解析器
+- `toml` - 带有解析 API 的主模块
 
-#### Testing
-- 64 passing tests covering all components
-- Busted test framework integration
-- Test fixtures for valid/invalid TOML
+#### 测试
+- 64 个通过的测试，覆盖所有组件
+- Busted 测试框架集成
+- 有效/无效 TOML 的测试夹具
 
-#### Documentation
-- README.md with quick start
-- API reference summary
-- Usage examples
-- Implementation plan
+#### 文档
+- 带有快速开始的 README.md
+- API 参考摘要
+- 使用示例
+- 实现计划
 
-#### Examples
-- examples/basic.lua with 7 parsing examples
+#### 示例
+- examples/basic.lua，包含 7 个解析示例
 
-### Performance
+### 性能
 
-- **Parsing**: 15K-21K ops/sec for simple documents
-- **Large Documents**: ~560 ops/sec for 100-line files
+- **解析**：对于简单文档，15K-21K 操作/秒
+- **大型文档**：100 行文件约 560 操作/秒
 
-### Test Coverage
+### 测试覆盖率
 
-- **Total Tests**: 64
-- **Success Rate**: 100%
-- **Coverage**: ~75% (estimated)
-
----
-
-## [Future Versions]
-
-### [1.0.0] - Planned
-
-#### Planned Features
-- [ ] DateTime support (RFC 3339)
-- [ ] toml-test integration
-- [ ] LuaRocks publication
-- [ ] CI/CD setup
-- [ ] Official documentation site
-- [ ] GitHub repository creation
+- **总测试数**：64
+- **成功率**：100%
+- **覆盖率**：约 75%（估计）
 
 ---
 
-**Version Format**: MAJOR.MINOR.PATCH
-- **MAJOR**: Breaking changes or v1.0.0 release
-- **MINOR**: New features (backwards compatible)
-- **PATCH**: Bug fixes (backwards compatible)
+## [未来版本]
+
+### [1.0.0] - 计划中
+
+#### 计划功能
+- [ ] DateTime 支持（RFC 3339）
+- [ ] toml-test 集成
+- [ ] LuaRocks 发布
+- [ ] CI/CD 设置
+- [ ] 官方文档站点
+- [ ] GitHub 仓库创建
 
 ---
 
-**Note**: Versions prior to 1.0.0 are considered alpha/beta and may have breaking changes.
+**版本格式**：MAJOR.MINOR.PATCH
+- **MAJOR**：重大更改或 v1.0.0 发布
+- **MINOR**：新功能（向后兼容）
+- **PATCH**：错误修复（向后兼容）
+
+---
+
+**注意**：1.0.0 之前的版本被视为 alpha/beta，可能有重大更改。

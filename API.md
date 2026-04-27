@@ -1,46 +1,46 @@
-# TOML.lua API Documentation
+# TOML.lua API 文档
 
-Complete API reference for the TOML.lua library.
-
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Parsing Functions](#parsing-functions)
-- [Encoding Functions](#encoding-functions)
-- [Validation Functions](#validation-functions)
-- [Error Handling](#error-handling)
-- [Advanced Usage](#advanced-usage)
+TOML.lua 库的完整 API 参考。
 
 ---
 
-## Overview
+## 目录
+
+- [概述](#概述)
+- [解析函数](#解析函数)
+- [编码函数](#编码函数)
+- [验证函数](#验证函数)
+- [错误处理](#错误处理)
+- [高级用法](#高级用法)
+
+---
+
+## 概述
 
 ```lua
 local toml = require("toml")
 ```
 
-The TOML.lua module provides functions for parsing TOML data into Lua tables and encoding Lua tables into TOML format.
+TOML.lua 模块提供了将 TOML 数据解析为 Lua 表和将 Lua 表编码为 TOML 格式的功能。
 
 ---
 
-## Parsing Functions
+## 解析函数
 
 ### `toml.parse(input)`
 
-Parse a TOML string into a Lua table.
+将 TOML 字符串解析为 Lua 表。
 
-**Parameters:**
-- `input` (string) - TOML document as a string
+**参数：**
+- `input` (string) - TOML 文档字符串
 
-**Returns:**
-- `table|nil` - Parsed data as a Lua table, or `nil` on error
-- `string|nil` - Error message if parsing failed
+**返回：**
+- `table|nil` - 解析后的 Lua 表数据，错误时返回 `nil`
+- `string|nil` - 解析失败时的错误信息
 
-**Raises:** None (errors are returned as second return value)
+**抛出：** 无（错误作为第二个返回值返回）
 
-**Example:**
+**示例：**
 ```lua
 local data, err = toml.parse('name = "Tom"\nage = 42')
 
@@ -52,31 +52,31 @@ else
 end
 ```
 
-**Supported TOML Features:**
-- Strings (basic, literal, multi-line)
-- Numbers (integers, floats, hex, octal, binary)
-- Booleans
-- Arrays (nested, mixed types)
-- Tables (headers, dotted keys)
-- Inline tables
-- Array of tables
+**支持的 TOML 特性：**
+- 字符串（基本、字面、多行）
+- 数字（整数、浮点数、十六进制、八进制、二进制）
+- 布尔值
+- 数组（嵌套、混合类型）
+- 表（表头、点号键）
+- 内联表
+- 表数组
 
 ---
 
 ### `toml.parse_file(path)`
 
-Parse a TOML file into a Lua table.
+将 TOML 文件解析为 Lua 表。
 
-**Parameters:**
-- `path` (string) - Path to the TOML file
+**参数：**
+- `path` (string) - TOML 文件路径
 
-**Returns:**
-- `table|nil` - Parsed data as a Lua table, or `nil` on error
-- `string|nil` - Error message if parsing failed
+**返回：**
+- `table|nil` - 解析后的 Lua 表数据，错误时返回 `nil`
+- `string|nil` - 解析失败时的错误信息
 
-**Raises:** None (errors are returned as second return value)
+**抛出：** 无（错误作为第二个返回值返回）
 
-**Example:**
+**示例：**
 ```lua
 local config, err = toml.parse_file("config.toml")
 
@@ -88,49 +88,49 @@ else
 end
 ```
 
-**Error Conditions:**
-- File doesn't exist
-- File cannot be read (permissions)
-- Invalid TOML syntax
+**错误条件：**
+- 文件不存在
+- 文件无法读取（权限问题）
+- 无效的 TOML 语法
 
 ---
 
-## Encoding Functions
+## 编码函数
 
 ### `toml.encode(data, options)`
 
-Encode a Lua table into TOML format string.
+将 Lua 表编码为 TOML 格式字符串。
 
-**Parameters:**
-- `data` (table) - Lua table to encode
-- `options` (table, optional) - Encoding options
+**参数：**
+- `data` (table) - 要编码的 Lua 表
+- `options` (table, 可选) - 编码选项
 
-**Returns:**
-- `string` - TOML formatted string
+**返回：**
+- `string` - TOML 格式字符串
 
-**Raises:** Error if `data` is not a table
+**抛出：** 如果 `data` 不是表，则抛出错误
 
-**Encoding Options:**
+**编码选项：**
 
-| Option | Type | Default | Description |
+| 选项 | 类型 | 默认值 | 描述 |
 |--------|------|---------|-------------|
-| `indent` | number | 2 | Number of spaces for indentation |
-| `sort_keys` | boolean | false | Sort keys alphabetically |
-| `use_table_headers` | boolean | false | Use `[header]` syntax for nested tables |
-| `inline_max_keys` | number | 3 | Max keys for inline table format |
-| `use_array_table_format` | boolean | **true** | Use `[[array]]` format for arrays of tables |
+| `indent` | number | 2 | 缩进空格数 |
+| `sort_keys` | boolean | false | 按字母顺序排序键 |
+| `use_table_headers` | boolean | false | 对嵌套表使用 `[header]` 语法 |
+| `inline_max_keys` | number | 3 | 内联表格式的最大键数 |
+| `use_array_table_format` | boolean | **true** | 对表数组使用 `[[array]]` 格式 |
 
-**Default Encoding Behavior:**
+**默认编码行为：**
 
-By default, `toml.encode()` uses human-readable format:
-- Arrays of tables use `[[array]]` syntax (like `[[proxies]]`)
-- Nested tables use dotted keys (like `auth.method = "token"`)
-- Proper blank lines between sections
-- File ends with newline
+默认情况下，`toml.encode()` 使用易读格式：
+- 表数组使用 `[[array]]` 语法（如 `[[proxies]]`）
+- 嵌套表使用点号键（如 `auth.method = "token"`）
+- 节与节之间有适当的空行
+- 文件以换行符结束
 
-This makes the output easier to read and edit, especially for configuration files.
+这使得输出更易于阅读和编辑，特别是对于配置文件。
 
-**Example:**
+**示例：**
 ```lua
 local data = {
   name = "Tom",
@@ -138,47 +138,47 @@ local data = {
   items = {"a", "b", "c"}
 }
 
--- Basic encoding
+-- 基本编码
 local toml_string = toml.encode(data)
--- Output: age = 42\nname = "Tom"\nitems = ["a", "b", "c"]
+-- 输出: age = 42\nname = "Tom"\nitems = ["a", "b", "c"]
 
--- With sorted keys
+-- 排序键
 local sorted = toml.encode(data, {sort_keys = true})
 
--- With table headers
+-- 使用表头
 local with_headers = toml.encode({
   database = {host = "localhost", port = 5432}
 }, {use_table_headers = true})
--- Output: \n[database]\n  host = "localhost"\n  port = 5432
+-- 输出: \n[database]\n  host = "localhost"\n  port = 5432
 ```
 
-**Encoding Behavior:**
-- Simple values: Encoded as `key = value`
-- Primitive arrays: Encoded as `key = [v1, v2, v3]`
-- **Arrays of tables (default)**: Encoded as `[[key]]` format with each element on separate lines
-- **Arrays of tables (compact)**: When `use_array_table_format = false`, encoded as inline: `key = [{k1=v1}, {k2=v2}]`
-- Small nested tables (< `inline_max_keys`): Encoded as `key = {k1 = v1, k2 = v2}`
-- Large nested tables: Encoded as dotted keys (`parent.child.key = value`)
-- With `use_table_headers`: Uses TOML section headers
+**编码行为：**
+- 简单值：编码为 `key = value`
+- 基本数组：编码为 `key = [v1, v2, v3]`
+- **表数组（默认）**：编码为 `[[key]]` 格式，每个元素单独一行
+- **表数组（紧凑）**：当 `use_array_table_format = false` 时，编码为内联：`key = [{k1=v1}, {k2=v2}]`
+- 小型嵌套表（< `inline_max_keys`）：编码为 `key = {k1 = v1, k2 = v2}`
+- 大型嵌套表：编码为点号键（`parent.child.key = value`）
+- 使用 `use_table_headers`：使用 TOML 节头
 
 ---
 
 ### `toml.encode_file(data, path, options)`
 
-Encode a Lua table and write to a TOML file.
+将 Lua 表编码并写入 TOML 文件。
 
-**Parameters:**
-- `data` (table) - Lua table to encode
-- `path` (string) - Output file path
-- `options` (table, optional) - Encoding options (same as `toml.encode`)
+**参数：**
+- `data` (table) - 要编码的 Lua 表
+- `path` (string) - 输出文件路径
+- `options` (table, 可选) - 编码选项（与 `toml.encode` 相同）
 
-**Returns:**
-- `boolean` - `true` on success
-- `string|nil` - Error message if failed
+**返回：**
+- `boolean` - 成功时返回 `true`
+- `string|nil` - 失败时的错误信息
 
-**Raises:** None (errors are returned as second return value)
+**抛出：** 无（错误作为第二个返回值返回）
 
-**Example:**
+**示例：**
 ```lua
 local data = {
   title = "My App",
@@ -194,27 +194,27 @@ else
 end
 ```
 
-**Error Conditions:**
-- `data` is not a table
-- `path` is not writable (permissions, directory doesn't exist)
-- Disk full
+**错误条件：**
+- `data` 不是表
+- `path` 不可写（权限问题、目录不存在）
+- 磁盘已满
 
 ---
 
-## Validation Functions
+## 验证函数
 
 ### `toml.validate(data)`
 
-Validate parsed TOML data structure.
+验证解析后的 TOML 数据结构。
 
-**Parameters:**
-- `data` (any) - Data to validate
+**参数：**
+- `data` (any) - 要验证的数据
 
-**Returns:**
-- `boolean` - `true` if valid
-- `string|nil` - Error message if invalid
+**返回：**
+- `boolean` - 有效时返回 `true`
+- `string|nil` - 无效时的错误信息
 
-**Example:**
+**示例：**
 ```lua
 local valid, err = toml.validate({name = "Tom"})
 
@@ -225,44 +225,44 @@ else
 end
 ```
 
-**Validation Rules:**
-- Data must be a table
-- Currently performs basic validation
-- Future versions will add more validation rules
+**验证规则：**
+- 数据必须是表
+- 当前执行基本验证
+- 未来版本将添加更多验证规则
 
 ---
 
-## Error Handling
+## 错误处理
 
-### Parse Errors
+### 解析错误
 
-Parse errors include detailed location information:
+解析错误包含详细的位置信息：
 
 ```lua
 local data, err = toml.parse('name =')
 
--- err contains:
+-- err 包含：
 -- "Parse error: Parse error at line 1, column 6: Expected value"
 ```
 
-### File Errors
+### 文件错误
 
-File errors include OS-level error information:
+文件错误包含操作系统级别的错误信息：
 
 ```lua
 local data, err = toml.parse_file("nonexistent.toml")
 
--- err contains:
+-- err 包含：
 -- "Cannot open file: nonexistent.toml: No such file or directory"
 ```
 
-### Encode Errors
+### 编码错误
 
-Encode errors are raised as Lua errors:
+编码错误作为 Lua 错误抛出：
 
 ```lua
 local ok, err = pcall(function()
-  toml.encode("not a table")  -- Raises error
+  toml.encode("not a table")  -- 抛出错误
 end)
 
 if not ok then
@@ -272,11 +272,11 @@ end
 
 ---
 
-## Advanced Usage
+## 高级用法
 
-### Roundtrip Conversion
+### 往返转换
 
-Parse and encode while preserving data:
+解析和编码时保留数据：
 
 ```lua
 local original = {
@@ -287,20 +287,20 @@ local original = {
   }
 }
 
--- Encode to TOML
+-- 编码为 TOML
 local toml_string = toml.encode(original)
 
--- Parse back
+-- 解析回来
 local parsed = toml.parse(toml_string)
 
--- Data is preserved
+-- 数据被保留
 assert(parsed.name == original.name)
 assert(parsed.config.port == original.config.port)
 ```
 
-### Custom Formatting
+### 自定义格式化
 
-Control TOML output formatting:
+控制 TOML 输出格式化：
 
 ```lua
 local data = {
@@ -312,13 +312,13 @@ local data = {
   }
 }
 
--- Sorted keys, no indentation
+-- 排序键，无缩进
 local compact = toml.encode(data, {
   sort_keys = true,
   indent = 0
 })
 
--- With table headers and indentation
+-- 使用表头和缩进
 local formatted = toml.encode(data, {
   sort_keys = true,
   use_table_headers = true,
@@ -326,9 +326,9 @@ local formatted = toml.encode(data, {
 })
 ```
 
-### Array Table Format (Default)
+### 表数组格式（默认）
 
-**Default behavior** - Uses human-readable `[[array]]` format:
+**默认行为** - 使用易读的 `[[array]]` 格式：
 
 ```lua
 local config = {
@@ -343,9 +343,9 @@ local config = {
   }
 }
 
--- Default encoding (human-readable format)
+-- 默认编码（易读格式）
 local toml_string = toml.encode(config)
--- Output:
+-- 输出：
 -- server = "example.com"
 -- auth.method = "token"
 -- auth.key = "secret"
@@ -359,23 +359,23 @@ local toml_string = toml.encode(config)
 --   port = 5432
 --   enabled = true
 
--- Compact encoding (inline arrays)
+-- 紧凑编码（内联数组）
 local toml_compact = toml.encode(config, {
   use_array_table_format = false
 })
--- Output:
+-- 输出：
 -- server = "example.com"
 -- auth = {method = "token", key = "secret"}
 -- services = [{name = "web", port = 80, enabled = true}, {name = "db", port = 5432, enabled = true}]
 ```
 
-**When to use each format:**
-- **Default (`[[array]]`)**: Configuration files, human-readable output, version control
-- **Compact (inline)**: Data interchange, automated processing, minimal output
+**何时使用哪种格式：**
+- **默认（`[[array]]`）**：配置文件、易读的输出、版本控制
+- **紧凑（内联）**：数据交换、自动化处理、最小化输出
 
-### Working with Arrays
+### 处理数组
 
-Parse and manipulate arrays:
+解析和操作数组：
 
 ```lua
 local toml_string = [[
@@ -385,20 +385,20 @@ numbers = [1, 2, 3, 4, 5]
 
 local data = toml.parse(toml_string)
 
--- Access array elements
+-- 访问数组元素
 print(data.items[1])      -- "apple"
 print(data.numbers[3])    -- 3
 
--- Add to array
+-- 添加到数组
 table.insert(data.items, "grape")
 
--- Encode back
+-- 编码回来
 local updated = toml.encode(data)
 ```
 
-### Nested Table Structures
+### 嵌套表结构
 
-Work with complex nested structures:
+处理复杂的嵌套结构：
 
 ```lua
 local toml_string = [[
@@ -413,21 +413,21 @@ password = "secret"
 
 local data = toml.parse(toml_string)
 
--- Access nested values
+-- 访问嵌套值
 print(data.database.host)              -- "localhost"
 print(data.database.credentials.username) -- "admin"
 
--- Modify nested values
+-- 修改嵌套值
 data.database.port = 3306
 data.database.timeout = 30
 
--- Encode back
+-- 编码回来
 local updated = toml.encode(data)
 ```
 
-### Inline Table Preference
+### 内联表首选项
 
-Control when inline tables are used:
+控制何时使用内联表：
 
 ```lua
 local data = {
@@ -438,73 +438,73 @@ local data = {
   }
 }
 
--- Default: uses inline table (3 keys <= inline_max_keys)
+-- 默认：使用内联表（3 个键 <= inline_max_keys）
 local toml1 = toml.encode(data)
--- Output: server = {host = "localhost", port = 8080, ssl = true}
+-- 输出: server = {host = "localhost", port = 8080, ssl = true}
 
--- Force table headers
+-- 强制使用表头
 local toml2 = toml.encode(data, {
   inline_max_keys = 0,
   use_table_headers = true
 })
--- Output: \n[server]\n  host = "localhost"\n  port = 8080\n  ssl = true
+-- 输出: \n[server]\n  host = "localhost"\n  port = 8080\n  ssl = true
 ```
 
 ---
 
-## Data Type Mapping
+## 数据类型映射
 
-### TOML to Lua
+### TOML 到 Lua
 
-| TOML Type | Lua Type | Example |
+| TOML 类型 | Lua 类型 | 示例 |
 |-----------|-----------|---------|
-| String | string | `"hello"` |
-| Integer | number | `42` |
-| Float | number | `3.14` |
-| Boolean | boolean | `true` |
-| Array | table | `[1, 2, 3]` |
-| Table | table | `[section]` |
-| Inline Table | table | `{key = value}` |
+| 字符串 | string | `"hello"` |
+| 整数 | number | `42` |
+| 浮点数 | number | `3.14` |
+| 布尔值 | boolean | `true` |
+| 数组 | table | `[1, 2, 3]` |
+| 表 | table | `[section]` |
+| 内联表 | table | `{key = value}` |
 
-### Lua to TOML
+### Lua 到 TOML
 
-| Lua Type | TOML Type | Example |
+| Lua 类型 | TOML 类型 | 示例 |
 |-----------|-----------|---------|
-| string | String | `"hello"` |
-| number (int) | Integer | `42` |
-| number (float) | Float | `3.14` |
-| boolean | Boolean | `true` |
-| table (array) | Array | `[1, 2, 3]` |
-| table (map) | Table | `key = value` |
+| string | 字符串 | `"hello"` |
+| number (int) | 整数 | `42` |
+| number (float) | 浮点数 | `3.14` |
+| boolean | 布尔值 | `true` |
+| table (数组) | 数组 | `[1, 2, 3]` |
+| table (映射) | 表 | `key = value` |
 
 ---
 
-## Best Practices
+## 最佳实践
 
-### 1. Always Check Return Values
+### 1. 始终检查返回值
 
 ```lua
 local data, err = toml.parse_file("config.toml")
 if not data then
-  -- Handle error
+  -- 处理错误
   return nil, err
 end
 ```
 
-### 2. Use Roundtrip for Configuration Updates
+### 2. 使用往返来更新配置
 
 ```lua
--- Read config
+-- 读取配置
 local config = toml.parse_file("config.toml")
 
--- Modify
+-- 修改
 config.new_setting = true
 
--- Write back (preserves comments in future versions)
+-- 写回（未来版本将保留注释）
 toml.encode_file(config, "config.toml")
 ```
 
-### 3. Validate Input
+### 3. 验证输入
 
 ```lua
 if type(input) ~= "string" then
@@ -514,7 +514,7 @@ end
 local data = toml.parse(input)
 ```
 
-### 4. Use Options for Readable Output
+### 4. 使用选项获得易读的输出
 
 ```lua
 local toml_string = toml.encode(data, {
@@ -525,18 +525,18 @@ local toml_string = toml.encode(data, {
 
 ---
 
-## Limitations
+## 限制
 
-1. **Comment Preservation**: Comments are lost during roundtrip (planned for future versions)
-2. **Table Order**: Key order is not guaranteed (unless `sort_keys = true`)
-
----
-
-## Version History
-
-- **0.2.0-alpha**: Added serialization (encode, encode_file)
-- **0.1.0-alpha**: Initial release with parsing support
+1. **注释保留**：往返期间会丢失注释（计划在未来版本中添加）
+2. **表顺序**：不保证键的顺序（除非 `sort_keys = true`）
 
 ---
 
-For more examples, see `examples/` directory.
+## 版本历史
+
+- **0.2.0-alpha**: 添加序列化（encode、encode_file）
+- **0.1.0-alpha**: 初始版本，支持解析
+
+---
+
+更多示例请参见 `examples/` 目录。

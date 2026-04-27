@@ -1,38 +1,38 @@
-# TOML.lua User Guide
+# TOML.lua 用户指南
 
-Complete guide for using the TOML.lua library in your projects.
-
----
-
-## Table of Contents
-
-1. [Installation](#installation)
-2. [Quick Start](#quick-start)
-3. [Common Patterns](#common-patterns)
-4. [Configuration Files](#configuration-files)
-5. [Best Practices](#best-practices)
-6. [Troubleshooting](#troubleshooting)
-7. [Examples](#examples)
+在您的项目中使用 TOML.lua 库的完整指南。
 
 ---
 
-## Installation
+## 目录
 
-### Option 1: Copy Files
+1. [安装](#安装)
+2. [快速开始](#快速开始)
+3. [常见模式](#常见模式)
+4. [配置文件](#配置文件)
+5. [最佳实践](#最佳实践)
+6. [故障排除](#故障排除)
+7. [示例](#示例)
+
+---
+
+## 安装
+
+### 选项 1: 复制文件
 
 ```bash
-# Copy to your project
+# 复制到您的项目
 cp src/toml.lua /path/to/your/project/src/
 cp -r src/toml /path/to/your/project/src/
 ```
 
-### Option 2: LuaRocks (Coming Soon)
+### 选项 2: LuaRocks（即将推出）
 
 ```bash
 luarocks install toml-lua
 ```
 
-### Require in Your Code
+### 在代码中引入
 
 ```lua
 local toml = require("toml")
@@ -40,9 +40,9 @@ local toml = require("toml")
 
 ---
 
-## Quick Start
+## 快速开始
 
-### Basic Parsing
+### 基本解析
 
 ```lua
 local toml = require("toml")
@@ -58,7 +58,7 @@ print(config.version)  -- "1.0.0"
 print(config.debug)    -- true
 ```
 
-### Basic Encoding
+### 基本编码
 
 ```lua
 local data = {
@@ -69,7 +69,7 @@ local data = {
 
 local toml_string = toml.encode(data)
 print(toml_string)
--- Output:
+-- 输出：
 -- title = "My App"
 -- version = "1.0.0"
 -- debug = true
@@ -77,9 +77,9 @@ print(toml_string)
 
 ---
 
-## Common Patterns
+## 常见模式
 
-### Pattern 1: Configuration File
+### 模式 1: 配置文件
 
 **config.toml:**
 ```toml
@@ -99,28 +99,28 @@ level = "info"
 file = "/var/log/app.log"
 ```
 
-**Lua code:**
+**Lua 代码:**
 ```lua
 local toml = require("toml")
 
--- Load configuration
+-- 加载配置
 local config = toml.parse_file("config.toml")
 
--- Access configuration
+-- 访问配置
 print("Starting " .. config.app.name .. " v" .. config.app.version)
 
 if config.app.debug then
   print("Debug mode enabled")
 end
 
--- Connect to database
+-- 连接数据库
 connect_db(config.database.host, config.database.port)
 
--- Configure logging
+-- 配置日志
 setup_logging(config.logging.level, config.logging.file)
 ```
 
-### Pattern 2: Environment-Specific Configs
+### 模式 2: 环境特定配置
 
 **config.dev.toml:**
 ```toml
@@ -144,7 +144,7 @@ host = "prod-db.example.com"
 port = 5432
 ```
 
-**Lua code:**
+**Lua 代码:**
 ```lua
 local toml = require("toml")
 
@@ -156,15 +156,15 @@ print(string.format("Loading %s configuration", env))
 apply_config(config)
 ```
 
-### Pattern 3: Default Config with User Overrides
+### 模式 3: 默认配置与用户覆盖
 
 ```lua
 local toml = require("toml")
 
--- Load default configuration
+-- 加载默认配置
 local defaults = toml.parse_file("config.default.toml")
 
--- Load user overrides
+-- 加载用户覆盖
 local user_config_path = os.getenv("HOME") .. "/.config/myapp/config.toml"
 local user_config = {}
 local file = io.open(user_config_path, "r")
@@ -173,29 +173,29 @@ if file then
   user_config = toml.parse_file(user_config_path)
 end
 
--- Merge configurations
+-- 合并配置
 local config = {}
 for k, v in pairs(defaults) do
   config[k] = v
 end
 for k, v in pairs(user_config) do
-  config[k] = v  -- User config overrides defaults
+  config[k] = v  -- 用户配置覆盖默认值
 end
 
--- Use merged config
+-- 使用合并后的配置
 apply_settings(config)
 ```
 
-### Pattern 4: Saving User Settings
+### 模式 4: 保存用户设置
 
 ```lua
 local toml = require("toml")
 
--- Load current settings
+-- 加载当前设置
 local settings_path = os.getenv("HOME") .. "/.myapp/settings.toml"
 local settings = {theme = "dark", font_size = 14}
 
--- Try to load existing
+-- 尝试加载现有设置
 local file = io.open(settings_path, "r")
 if file then
   file:close()
@@ -205,18 +205,18 @@ if file then
   end
 end
 
--- Update settings
+-- 更新设置
 settings.theme = "light"
 settings.font_size = 16
 
--- Save back
+-- 保存回来
 local ok, err = toml.encode_file(settings, settings_path)
 if not ok then
   print("Failed to save settings:", err)
 end
 ```
 
-### Pattern 5: Data Files
+### 模式 5: 数据文件
 
 **data.toml:**
 ```toml
@@ -232,13 +232,13 @@ end
   permissions = ["read"]
 ```
 
-**Lua code:**
+**Lua 代码:**
 ```lua
 local toml = require("toml")
 
 local data = toml.parse_file("data.toml")
 
--- Find user by name
+-- 按名称查找用户
 for username, user in pairs(data.users) do
   if user.name == "Alice" then
     print("Found Alice:", user.role)
@@ -251,9 +251,9 @@ end
 
 ---
 
-## Configuration Files
+## 配置文件
 
-### Application Config Structure
+### 应用配置结构
 
 ```toml
 # config.toml
@@ -300,32 +300,32 @@ max_size = "100MB"
 max_backups = 10
 ```
 
-### Loading and Validating
+### 加载和验证
 
 ```lua
 local toml = require("toml")
 
--- Load configuration
+-- 加载配置
 local function load_config(path)
   local config, err = toml.parse_file(path)
   if not config then
     error("Failed to load config: " .. err)
   end
 
-  -- Validate required fields
+  -- 验证必需字段
   assert(config.app, "Missing [app] section")
   assert(config.app.name, "Missing app.name")
   assert(config.server, "Missing [server] section")
   assert(config.server.port, "Missing server.port")
 
-  -- Set defaults
+  -- 设置默认值
   config.server.workers = config.server.workers or 1
   config.debug = config.debug or false
 
   return config
 end
 
--- Use configuration
+-- 使用配置
 local config = load_config("config.toml")
 print(string.format("Starting %s on port %d",
   config.app.name,
@@ -334,17 +334,17 @@ print(string.format("Starting %s on port %d",
 
 ---
 
-## Best Practices
+## 最佳实践
 
-### 1. Use Version Control for Default Configs
+### 1. 对默认配置使用版本控制
 
 ```
 project/
-├── config.default.toml  # Version controlled
-└── config.local.toml    # Local overrides (gitignored)
+├── config.default.toml  # 版本控制
+└── config.local.toml    # 本地覆盖（gitignored）
 ```
 
-### 2. Validate Configuration Early
+### 2. 尽早验证配置
 
 ```lua
 local function validate_config(config)
@@ -368,7 +368,7 @@ local function validate_config(config)
 end
 ```
 
-### 3. Provide Clear Error Messages
+### 3. 提供清晰的错误信息
 
 ```lua
 local function load_config(path)
@@ -380,23 +380,23 @@ local function load_config(path)
 end
 ```
 
-### 4. Document Your Config Files
+### 4. 记录配置文件
 
 ```toml
-# Application Configuration
-# Copy this file to config.local.toml and customize
+# 应用程序配置
+# 将此文件复制到 config.local.toml 并自定义
 
 [app]
-name = "MyApp"        # Application name
-version = "1.0.0"     # Application version
+name = "MyApp"        # 应用程序名称
+version = "1.0.0"     # 应用程序版本
 
 [server]
-host = "0.0.0.0"      # Server bind address
-port = 8080           # Server port
-                      # Valid range: 1024-65535
+host = "0.0.0.0"      # 服务器绑定地址
+port = 8080           # 服务器端口
+                      # 有效范围：1024-65535
 ```
 
-### 5. Use Environment-Specific Files
+### 5. 使用环境特定文件
 
 ```
 ├── config.default.toml
@@ -412,66 +412,66 @@ local config = toml.parse_file("config." .. env .. ".toml")
 
 ---
 
-## Troubleshooting
+## 故障排除
 
-### Problem: Parse Error
+### 问题: 解析错误
 
 ```lua
 local data, err = toml.parse('name =')
--- Error: Parse error: Parse error at line 1, column 6: Expected value
+-- 错误：Parse error: Parse error at line 1, column 6: Expected value
 ```
 
-**Solution:** Check TOML syntax validity.
+**解决方案：** 检查 TOML 语法有效性。
 
-### Problem: File Not Found
+### 问题: 文件未找到
 
 ```lua
 local data, err = toml.parse_file("config.toml")
--- Error: Cannot open file: config.toml: No such file or directory
+-- 错误：Cannot open file: config.toml: No such file or directory
 ```
 
-**Solution:** Verify file path and existence.
+**解决方案：** 验证文件路径和存在性。
 
-### Problem: Type Mismatch
+### 问题: 类型不匹配
 
 ```lua
 local data = toml.parse('count = "42"')
--- data.count is a string "42", not number 42
+-- data.count 是字符串 "42"，而不是数字 42
 ```
 
-**Solution:** Use correct TOML syntax (without quotes for numbers).
+**解决方案：** 使用正确的 TOML 语法（数字不加引号）。
 
-### Problem: Nested Table Access
+### 问题: 嵌套表访问
 
 ```lua
 local data = toml.parse('[db]\nhost = "localhost"')
-print(data.db.host)  -- Works!
+print(data.db.host)  -- 有效！
 
 local data2 = toml.parse('db.host = "localhost"')
-print(data2.db.host)  -- Works!
+print(data2.db.host)  -- 有效！
 ```
 
-**Solution:** Both syntaxes create nested tables.
+**解决方案：** 两种语法都创建嵌套表。
 
-### Problem: Array Type Loss
+### 问题: 数组类型丢失
 
-TOML doesn't distinguish between:
-- Empty arrays
-- Arrays of different types (but this is supported)
+TOML 不区分：
+- 空数组
+- 不同类型的数组（但这受支持）
 
 ```lua
 local data = toml.parse('items = []')
--- data.items is {}, but we don't know it was an array
+-- data.items 是 {}，但我们不知道它是数组
 
 local data2 = toml.parse('items = [1, "two", true]')
--- data2.items has mixed types
+-- data2.items 有混合类型
 ```
 
 ---
 
-## Examples
+## 示例
 
-### Example 1: Web Server Config
+### 示例 1: Web 服务器配置
 
 ```lua
 local toml = require("toml")
@@ -499,7 +499,7 @@ for name, route in pairs(data.routes) do
 end
 ```
 
-### Example 2: Multi-Environment Config
+### 示例 2: 多环境配置
 
 ```lua
 local toml = require("toml")
@@ -517,12 +517,12 @@ for _, env in ipairs(environments) do
 end
 ```
 
-### Example 3: User Preferences
+### 示例 3: 用户偏好设置
 
 ```lua
 local toml = require("toml")
 
--- Save preferences
+-- 保存偏好设置
 local function save_prefs(prefs, path)
   local ok, err = toml.encode_file(prefs, path)
   if not ok then
@@ -531,7 +531,7 @@ local function save_prefs(prefs, path)
   return true
 end
 
--- Load preferences
+-- 加载偏好设置
 local function load_prefs(path)
   local default = {
     theme = "light",
@@ -550,7 +550,7 @@ local function load_prefs(path)
     return default
   end
 
-  -- Merge with defaults
+  -- 与默认值合并
   for k, v in pairs(default) do
     if prefs[k] == nil then
       prefs[k] = v
@@ -560,18 +560,18 @@ local function load_prefs(path)
   return prefs
 end
 
--- Usage
+-- 使用
 local prefs = load_prefs(os.getenv("HOME") .. "/.myapp/prefs.toml")
-prefs.font_size = 16  -- User changed font size
+prefs.font_size = 16  -- 用户更改了字体大小
 save_prefs(prefs, os.getenv("HOME") .. "/.myapp/prefs.toml")
 ```
 
-### Example 4: Data Export
+### 示例 4: 数据导出
 
 ```lua
 local toml = require("toml")
 
--- Export data to TOML
+-- 导出数据到 TOML
 local function export_data(data, path)
   local ok, err = toml.encode_file(data, path, {
     sort_keys = true,
@@ -586,7 +586,7 @@ local function export_data(data, path)
   return true
 end
 
--- Example data
+-- 示例数据
 local report = {
   timestamp = os.time(),
   summary = {
@@ -606,12 +606,12 @@ export_data(report, "report.toml")
 
 ---
 
-## More Examples
+## 更多示例
 
-See the `examples/` directory for more complete examples:
-- `examples/basic.lua` - Basic parsing examples
-- `examples/serializer.lua` - Serialization examples
+有关更多完整示例，请参见 `examples/` 目录：
+- `examples/basic.lua` - 基本解析示例
+- `examples/serializer.lua` - 序列化示例
 
 ---
 
-**For complete API reference, see [API.md](API.md)**
+**完整 API 参考请参见 [API.md](API.md)**
