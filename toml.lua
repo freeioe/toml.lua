@@ -2272,24 +2272,4 @@ function toml.validate(data)
   return true
 end
 
--- Export submodules for testing and advanced usage
-toml.error = toml_error
-toml.datetime = datetime
-toml.ast = ast
-toml.lexer = Lexer
-toml.parser = Parser
-toml.serializer = serializer
-
--- Register submodules in package.loaded for require("toml.module") access
-local module_name = ...
-if module_name then
-  -- Register all submodules
-  package.loaded[module_name .. ".error"] = toml_error
-  package.loaded[module_name .. ".datetime"] = datetime
-  package.loaded[module_name .. ".ast"] = ast
-  package.loaded[module_name .. ".lexer"] = Lexer
-  package.loaded[module_name .. ".parser"] = Parser
-  package.loaded[module_name .. ".serializer"] = serializer
-end
-
 return toml
