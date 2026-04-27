@@ -25,13 +25,39 @@ A pure Lua 5.4 implementation of TOML 1.0.0 specification with **full parse and 
 
 ## Installation
 
+### Option 1: Single File Version (Recommended)
+
 ```bash
-# Copy to your project
+# Copy single file to your project
+cp toml.lua /path/to/your/project/lib/
+```
+
+The single file version contains all functionality in one file, making it easy to integrate into your project.
+
+### Option 2: Modular Version
+
+```bash
+# Copy modular source to your project
 cp -r src/toml.lua /path/to/your/project/src/
 cp -r src/toml /path/to/your/project/src/
+```
 
-# Or use LuaRocks (coming soon)
+### Option 3: LuaRocks (Coming Soon)
+
+```bash
 luarocks install toml-lua
+```
+
+### Usage
+
+**Single file version**:
+```lua
+local toml = require("toml")  -- Use single file directly
+```
+
+**Modular version**:
+```lua
+local toml = require("toml")  -- Ensure src/toml and src/toml.lua are in module path
 ```
 
 ## Quick Start

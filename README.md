@@ -25,13 +25,39 @@
 
 ## 安装
 
+### 方式 1: 单文件版本（推荐）
+
 ```bash
-# 复制到您的项目
+# 复制单文件到您的项目
+cp toml.lua /path/to/your/project/lib/
+```
+
+单文件版本包含所有功能，只需一个文件即可使用，方便集成到您的项目中。
+
+### 方式 2: 模块化版本
+
+```bash
+# 复制模块化源码到您的项目
 cp -r src/toml.lua /path/to/your/project/src/
 cp -r src/toml /path/to/your/project/src/
+```
 
-# 或使用 LuaRocks（即将推出）
+### 方式 3: LuaRocks（即将推出）
+
+```bash
 luarocks install toml-lua
+```
+
+### 使用说明
+
+**单文件版本**:
+```lua
+local toml = require("toml")  -- 直接使用单文件
+```
+
+**模块化版本**:
+```lua
+local toml = require("toml")  -- 需要确保 src/toml 和 src/toml.lua 在模块路径中
 ```
 
 ## 快速开始
