@@ -11,7 +11,8 @@ local DEFAULT_OPTIONS = {
   sort_keys = false,
   inline_max_keys = 3,
   use_table_headers = false,
-  array_huge_threshold = 5
+  array_huge_threshold = 5,
+  use_array_table_format = true  -- Use [[array]] format for arrays of tables
 }
 
 --- Check if a table is an array (sequential integer keys)
@@ -164,6 +165,11 @@ function serializer.encode(data, options, prefix, indent_level)
     end
   end
 
+  -- When using array table format, prefer dotted keys over inline tables
+  if options.use_array_table_format then
+    options.inline_max_keys = 1
+  end
+
   prefix = prefix or ""
   indent_level = indent_level or 0
 
@@ -207,21 +213,14 @@ function serializer.encode(data, options, prefix, indent_level)
     end
   end
 
-  -- Serialize simple values
+  -- Serialize simple values first (to maintain order like original file)
   for key, value in pairs(simple_values) do
     local full_key = prefix ~= "" and prefix .. "." .. key or key
     local serialized = serializer.serialize_value(value, options)
     table.insert(lines, indent_str .. full_key .. " = " .. serialized)
   end
 
-  -- Serialize arrays
-  for key, value in pairs(arrays) do
-    local full_key = prefix ~= "" and prefix .. "." .. key or key
-    local serialized = serializer.serialize_value(value, options)
-    table.insert(lines, indent_str .. full_key .. " = " .. serialized)
-  end
-
-  -- Serialize nested tables
+  -- Serialize nested tables (before arrays when use_array_table_format is true)
   for key, value in pairs(nested_tables) do
     local full_key = prefix ~= "" and prefix .. "." .. key or key
 
@@ -279,7 +278,62 @@ function serializer.encode(data, options, prefix, indent_level)
     end
   end
 
-  return table.concat(lines, "\n")
+  -- Serialize arrays last
+  for key, value in pairs(arrays) do
+    local full_key = prefix ~= "" and prefix .. "." .. key or key
+
+    -- Check if this is an array of tables and we should use array table format
+    local use_array_table = options.use_array_table_format and
+                           #value > 0 and
+                           type(value[1]) == "table"
+
+    if use_array_table then
+      -- Use [[arrayname]] format for each element
+      for idx, element in ipairs(value) do
+        -- Add blank line before first element only if there's already content
+        if idx == 1 and #lines > 0 then
+          table.insert(lines, "")
+        end
+
+        table.insert(lines, indent_str .. "[[" .. full_key .. "]]")
+
+        -- Serialize each field in the element
+        if type(element) == "table" then
+          local elem_keys = options.sort_keys and get_sorted_keys(element) or {}
+          if #elem_keys == 0 then
+            for k in pairs(element) do
+              table.insert(elem_keys, k)
+            end
+          end
+
+          for _, elem_key in ipairs(elem_keys) do
+            if type(element[elem_key]) ~= "table" then
+              local serialized = serializer.serialize_value(element[elem_key], options)
+              table.insert(lines, indent_str .. string.rep(" ", options.indent) .. elem_key .. " = " .. serialized)
+            end
+          end
+        else
+          -- Primitive value in array
+          local serialized = serializer.serialize_value(element, options)
+          table.insert(lines, indent_str .. string.rep(" ", options.indent) .. full_key .. " = " .. serialized)
+        end
+      end
+
+      -- Add blank line after array table section to separate from other content
+      table.insert(lines, "")
+    else
+      -- Use inline array format
+      local serialized = serializer.serialize_value(value, options)
+      table.insert(lines, indent_str .. full_key .. " = " .. serialized)
+    end
+  end
+
+  local result = table.concat(lines, "\n")
+  -- Ensure file ends with newline
+  if result ~= "" then
+    result = result .. "\n"
+  end
+  return result
 end
 
 --- Encode Lua table to TOML string (convenience wrapper)
