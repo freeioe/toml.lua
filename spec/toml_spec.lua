@@ -2,7 +2,6 @@ describe("TOML Main Module", function()
   local toml
 
   setup(function()
-    package.path = package.path .. ";./src/?.lua"
     toml = require("toml")
   end)
 
