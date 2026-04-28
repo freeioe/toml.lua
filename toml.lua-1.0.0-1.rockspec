@@ -18,7 +18,7 @@ description = {
     - Comprehensive error messages
     - Zero dependencies
     - Single file for easy integration
-    - 165 tests passing
+    - 20/20 integration tests passing
 
     Data types supported:
     - Strings (basic, literal, multi-line)
